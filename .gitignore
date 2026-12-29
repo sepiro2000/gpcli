@@ -1,8 +1,17 @@
-node_modules/
-dist/
-*.tgz
-.coverage/
+# Local builds and test artifacts
+/gpcli
+/gpcli.exe
+/bin/
+/dist/
+*.test
+*.out
+*.prof
 coverage/
+gpcli-*-src.zip
+*.tgz
+.DS_Store
+
+# App-specific inputs and credentials
 .env
 .env.*
 !.env.example
@@ -19,10 +28,5 @@ gpcli.json
 *serviceAccount*.json
 *google-play-key*.json
 play-data-safety*.csv
-npm-debug.log*
-.DS_Store
 !test/fixtures/test.aab
 !test/fixtures/test.apk
-
-gpcli-*-src.zip
-.gpcli-sign-*/

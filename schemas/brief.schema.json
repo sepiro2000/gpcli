@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "pattern": "\\S",
+        "maxLength": 30
+      },
+      "summary": {
+        "type": "string",
+        "pattern": "\\S",
+        "maxLength": 80,
+        "description": "A single sentence describing the main benefit."
+      },
+      "intro": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "features": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "benefit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "name",
+                "benefit"
+              ],
+              "additionalProperties": false,
+              "minProperties": 1
+            }
+          ]
+        }
+      },
+      "closing": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "changes": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "video": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "required": [
+      "title",
+      "summary",
+      "features"
+    ],
+    "additionalProperties": false,
+    "minProperties": 1
+  },
+  "minProperties": 1
+}

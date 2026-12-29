@@ -1,0 +1,737 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "packageName": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*(?:\\.[A-Za-z][A-Za-z0-9_]*)+$"
+    },
+    "details": {
+      "type": "object",
+      "properties": {
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+        },
+        "contactPhone": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "\\S"
+        },
+        "contactWebsite": {
+          "type": "string",
+          "format": "uri"
+        },
+        "defaultLanguage": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "listings": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "App name, up to 30 characters.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 30
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            ]
+          },
+          "shortDescription": {
+            "description": "Single line, up to 80 characters.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 80
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            ]
+          },
+          "fullDescription": {
+            "description": "Up to 4,000 characters.",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 4000
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            ]
+          },
+          "video": {
+            "type": "string",
+            "format": "uri"
+          },
+          "images": {
+            "type": "object",
+            "properties": {
+              "icon": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string",
+                        "maxLength": 4096,
+                        "pattern": "\\S"
+                      },
+                      "prepare": {
+                        "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                        "type": "boolean"
+                      },
+                      "aiGenerated": {
+                        "description": "Optional developer attestation. Omit when unknown.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "file"
+                    ],
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  }
+                ]
+              },
+              "featureGraphic": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string",
+                        "maxLength": 4096,
+                        "pattern": "\\S"
+                      },
+                      "prepare": {
+                        "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                        "type": "boolean"
+                      },
+                      "aiGenerated": {
+                        "description": "Optional developer attestation. Omit when unknown.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "file"
+                    ],
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  }
+                ]
+              },
+              "tvBanner": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "\\S"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "type": "string",
+                        "maxLength": 4096,
+                        "pattern": "\\S"
+                      },
+                      "prepare": {
+                        "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                        "type": "boolean"
+                      },
+                      "aiGenerated": {
+                        "description": "Optional developer attestation. Omit when unknown.",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "file"
+                    ],
+                    "additionalProperties": false,
+                    "minProperties": 1
+                  }
+                ]
+              },
+              "phoneScreenshots": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 4096,
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 4096,
+                          "pattern": "\\S"
+                        },
+                        "prepare": {
+                          "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                          "type": "boolean"
+                        },
+                        "aiGenerated": {
+                          "description": "Optional developer attestation. Omit when unknown.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "file"
+                      ],
+                      "additionalProperties": false,
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "sevenInchScreenshots": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 4096,
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 4096,
+                          "pattern": "\\S"
+                        },
+                        "prepare": {
+                          "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                          "type": "boolean"
+                        },
+                        "aiGenerated": {
+                          "description": "Optional developer attestation. Omit when unknown.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "file"
+                      ],
+                      "additionalProperties": false,
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "tenInchScreenshots": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 4096,
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 4096,
+                          "pattern": "\\S"
+                        },
+                        "prepare": {
+                          "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                          "type": "boolean"
+                        },
+                        "aiGenerated": {
+                          "description": "Optional developer attestation. Omit when unknown.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "file"
+                      ],
+                      "additionalProperties": false,
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "wearScreenshots": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 4096,
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 4096,
+                          "pattern": "\\S"
+                        },
+                        "prepare": {
+                          "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                          "type": "boolean"
+                        },
+                        "aiGenerated": {
+                          "description": "Optional developer attestation. Omit when unknown.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "file"
+                      ],
+                      "additionalProperties": false,
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              },
+              "tvScreenshots": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 4096,
+                      "pattern": "\\S"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "file": {
+                          "type": "string",
+                          "maxLength": 4096,
+                          "pattern": "\\S"
+                        },
+                        "prepare": {
+                          "description": "Opt in to local format conversion and resizing. Fixed-size graphics are center-cropped.",
+                          "type": "boolean"
+                        },
+                        "aiGenerated": {
+                          "description": "Optional developer attestation. Omit when unknown.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "file"
+                      ],
+                      "additionalProperties": false,
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false,
+            "description": "Replace only the specified image types, in array order. Omitted types are preserved.",
+            "minProperties": 1
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "minProperties": 1
+    },
+    "testing": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^(?:[A-Za-z0-9]|[^\\u0000-\\u007f])(?: ?(?:[A-Za-z0-9_.:-]|[^\\u0000-\\u007f]))*$",
+        "description": "Play track ID. Start with a letter or number. Use letters, numbers, _, ., :, - and single spaces."
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "createClosedTrack": {
+            "type": "boolean",
+            "const": true
+          },
+          "googleGroups": {
+            "description": "Desired Google Groups for this track. Omit to preserve. Email tester lists are not supported by Google.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "email",
+              "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "minProperties": 1
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "track": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^(?:[A-Za-z0-9]|[^\\u0000-\\u007f])(?: ?(?:[A-Za-z0-9_.:-]|[^\\u0000-\\u007f]))*$",
+          "description": "Play track ID. Start with a letter or number. Use letters, numbers, _, ., :, - and single spaces."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "inProgress",
+            "completed",
+            "halted"
+          ]
+        },
+        "artifact": {
+          "description": "Path to a signed .aab or .apk. Use either artifact or versionCodes.",
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "versionCodes": {
+          "description": "Existing version codes to promote or update, without uploading a binary.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2100000000
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9]\\d{0,9}$"
+              }
+            ]
+          }
+        },
+        "retainVersionCodes": {
+          "description": "Other existing version codes to keep with an uploaded artifact.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2100000000
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9]\\d{0,9}$"
+              }
+            ]
+          }
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "releaseNotes": {
+          "description": "Up to 500 characters per language.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 500
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false,
+                "minProperties": 1
+              }
+            ],
+            "description": "Literal text or a UTF-8 file relative to the manifest."
+          },
+          "minProperties": 1
+        },
+        "userFraction": {
+          "description": "Fraction e.g. 0.1 for a 10% rollout.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "inAppUpdatePriority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "countryTargeting": {
+          "type": "object",
+          "properties": {
+            "countries": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              }
+            },
+            "includeRestOfWorld": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "countries"
+          ],
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "mapping": {
+          "description": "ProGuard/R8 mapping.txt for this upload.",
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "\\S"
+        },
+        "nativeSymbols": {
+          "description": "Native debug symbols .zip for this upload.",
+          "type": "string",
+          "maxLength": 4096,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "track",
+        "status"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "inProgress"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "userFraction"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "halted"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "versionCodes"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "userFraction"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "inProgress",
+                  "halted"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "countryTargeting"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "inProgress"
+              },
+              "track": {
+                "pattern": "(^|:)[pP][rR][oO][dD][uU][cC][tT][iI][oO][nN]$"
+              }
+            }
+          }
+        }
+      ],
+      "minProperties": 1,
+      "oneOf": [
+        {
+          "required": [
+            "artifact"
+          ]
+        },
+        {
+          "required": [
+            "versionCodes"
+          ]
+        }
+      ],
+      "dependentRequired": {
+        "mapping": [
+          "artifact"
+        ],
+        "nativeSymbols": [
+          "artifact"
+        ],
+        "retainVersionCodes": [
+          "artifact"
+        ]
+      }
+    },
+    "review": {
+      "description": "Default submit. defer requests changesNotSentForReview, subject to Google restrictions.",
+      "type": "string",
+      "enum": [
+        "submit",
+        "defer"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "packageName"
+  ],
+  "additionalProperties": false,
+  "minProperties": 1,
+  "anyOf": [
+    {
+      "required": [
+        "details"
+      ]
+    },
+    {
+      "required": [
+        "listings"
+      ]
+    },
+    {
+      "required": [
+        "testing"
+      ]
+    },
+    {
+      "required": [
+        "release"
+      ]
+    }
+  ]
+}

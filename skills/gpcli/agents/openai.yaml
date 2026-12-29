@@ -1,4 +1,4 @@
 interface:
-  display_name: "Google Play 배포"
-  short_description: "앱 빌드와 다국어 스토어 정보를 검증하고 Google Play에 게시합니다"
-  default_prompt: "$gpcli로 이 앱의 출시 파일과 스토어 설명, 스크린샷을 준비하고 게시 전 변경 계획을 보여 줘."
+  display_name: "Google Play Console"
+  short_description: "Google Play 스토어 정보, 출시와 심사 상태를 관리합니다"
+  default_prompt: "$gpcli로 이 앱의 스토어 설명과 준비된 스크린샷을 확인하고 게시 전 변경 계획을 보여 줘."

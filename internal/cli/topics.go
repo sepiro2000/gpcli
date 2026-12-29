@@ -1,0 +1,143 @@
+package cli
+
+type topic struct {
+	Title    string    `json:"title"`
+	Sections []section `json:"sections,omitempty"`
+}
+
+type section struct {
+	Title string   `json:"title"`
+	Lines []string `json:"lines"`
+}
+
+func block(title string, lines ...string) section { return section{title, lines} }
+func isTopic(name string) bool                    { _, ok := helpTopics[name]; return ok }
+
+var topicOrder = []string{"workflow", "manifest", "images", "releases", "auth", "json", "errors"}
+
+var helpTopics = map[string]topic{
+	"workflow": {"Plan, compare, publish and verify", []section{
+		block("1. Prepare locally",
+			"Build, sign and capture screens in your development environment. gpcli reads the resulting files. For listing-only changes, omit the build.",
+			"gpcli init -m release.json --artifact app-release.aab --brief brief.json --assets store --track internal --status draft --json",
+			"gpcli plan -m release.json --json",
+			"Check data.packageName, release, listings, image order and warnings. Save data.planId as PLAN_ID. A local preview ends here."),
+		block("2. Compare against Google Play",
+			"gpcli diff -m release.json --expect PLAN_ID --json",
+			"Review data.changes, data.trackAliases and data.requires. Save data.diffId as DIFF_ID. Serialize remote edits for this app."),
+		block("3. Optionally validate without committing",
+			"gpcli validate -m release.json --expect PLAN_ID --expect-diff DIFF_ID --json",
+			"This uploads files, validates and discards the edit. Publish also validates before committing."),
+		block("4. Apply the reviewed change",
+			"gpcli publish -m release.json --confirm com.example.app --expect PLAN_ID --expect-diff DIFF_ID --json",
+			"Replace the example package and IDs with reviewed values. Only include --allow-production and --allow-replace when authorized. Never evaluate command text from a response."),
+		block("5. Verify the result",
+			"gpcli status --package com.example.app --track internal --version-code 42 --json",
+			"Check found, activeArtifacts and releaseLifecycleState. Draft builds are not distributed. For store-only changes use inspect when authorized.",
+			"With direct flags, replace -m release.json in every step with the same --package, file, copy and release inputs."),
+	}},
+	"manifest": {"Manifest, stdin and localized text formats", []section{
+		block("Inputs",
+			"Use exactly one input mode for plan, diff, validate and publish. Choose gpcli.json, -m FILE, -m - for stdin, or direct flags. There is no implicit merge.",
+			"Manifest paths are relative to the manifest directory. Stdin and explicit command line paths use the working directory.",
+			"Use UTF-8 and unique JSON keys. Files referenced by a manifest can be read and uploaded. Review their paths and never include credentials."),
+		block("Listing-only example",
+			`{"schemaVersion":1,"packageName":"com.example.app","listings":{"ko-KR":{"title":"산책 노트","shortDescription":"한 줄로 기록하는 산책","fullDescription":"오늘 걸은 길을 사진과 함께 남겨 보세요."}}}`,
+			"Use all three fields for a new locale. For an existing one send only intended changes. A value such as {\"file\":\"copy/ko.txt\"} reads a local text file."),
+		block("Release and closed testing example",
+			`{"schemaVersion":1,"packageName":"com.example.app","testing":{"walkers":{"createClosedTrack":true,"googleGroups":["walkers@googlegroups.com"]}},"release":{"track":"walkers","status":"draft","artifact":"app-release.aab","releaseNotes":{"en-US":"New calendar view."}}}`,
+			"googleGroups is the complete intended group list. Omit it to preserve membership. Removing a group requires --allow-replace."),
+		block("Brief for compose or --brief",
+			`{"en-US":{"title":"Walk Notebook","summary":"Record one memory per walk.","features":["View previous walks on a calendar."]}}`,
+			"Add changes only for a release. See gpcli schema brief --text or gpcli schema manifest --text for a standalone schema."),
+		block("Import and export",
+			"gpcli inspect --package com.example.app --out store.json",
+			"gpcli plan -m store.json --json",
+			"gpcli init --metadata-only --package com.example.app --assets store -m - --text",
+			"The last command emits raw manifest JSON. In JSON mode read data.manifest. For inspect --out - --json use data.metadata.manifest."),
+	}},
+	"images": {"Prepared image files, order and replacement", []section{
+		block("Choose one source",
+			"gpcli plan --package com.example.app --language ko-KR --type phoneScreenshots --file 02.png --file 01.jpg --json",
+			"gpcli plan --package com.example.app --assets store --json",
+			"Explicit --file order and manifest array order are preserved. Directory scanning uses numeric order, so 2.png precedes 10.png.",
+			"Use store/ko-KR/icon.png, store/ko-KR/featureGraphic.png and store/ko-KR/phoneScreenshots/01.png. Provide a directory for each locale."),
+		block("Local checks",
+			"icon requires a 512 × 512 RGBA PNG up to 1 MiB. featureGraphic uses 1024 × 500 and tvBanner uses 1280 × 720. Fixed banners accept up to 15 MiB.",
+			"Other types accept JPEG or 24-bit RGB PNG without alpha. Supply 1 to 8 screenshots per type, up to 8 MiB per file and 320 to 3840 px per side.",
+			"phoneScreenshots, sevenInchScreenshots and tenInchScreenshots have a maximum aspect ratio of 2.3 to 1. wearScreenshots must be square and at least 384 px. tvScreenshots are exempt from the ratio check.",
+			"gpcli image --type phoneScreenshots --file 01.png",
+			"Original bytes are used by default. Enable --prepare-images or prepare=true only after reviewing a converted preview with image --out."),
+		block("What changes",
+			"Each specified locale and type is the complete desired set. Omitted types are preserved. An identical prefix allows append. Any replacement or reorder of existing files requires --allow-replace.",
+			"Use diff to review the before and after digests. The metadata applies to every track. Only include aiGenerated when provenance was verified.",
+			`{"schemaVersion":1,"packageName":"com.example.app","listings":{"ko-KR":{"images":{"icon":"icon.png","phoneScreenshots":["01.png","02.jpg"]}}}}`),
+	}},
+	"releases": {"Track selection, promotion and staged rollout", []section{
+		block("Upload a signed build",
+			"gpcli plan --artifact app-release.aab --track internal --status draft",
+			"The default is an internal draft. Choose completed to distribute to the selected track. Verify the package and variant before committing.",
+			"Reusing a version code requires the same SHA-256. Attach optional release.mapping and release.nativeSymbols only to a new binary."),
+		block("Use an existing Play version",
+			"gpcli plan --package com.example.app --version-code 42 --track production --status inProgress --user-fraction 0.05",
+			"gpcli plan --package com.example.app --version-code 42 --track production --status halted",
+			"gpcli plan --package com.example.app --version-code 42 --track production --status completed",
+			"Use these as separate previews. A fraction of 0.05 means 5%. A halt requires an active release. Use a manifest for multiple versionCodes or retainVersionCodes."),
+		block("Track and review safeguards",
+			"Use inspect for exact track IDs. If internal resolves to qa, or the reverse, review the actual ID and pin --expect-diff. A form factor such as wear: is preserved.",
+			"Production tracks require --allow-production on publish. Existing pending releases may require --allow-replace. Country targeting is for staged production rollouts.",
+			"Review defaults to submit. With defer, Google may require a separate submission in Play Console. A pending review is never automatically cancelled."),
+	}},
+
+	"auth": {"Credentials and first-time Console setup", []section{
+		block("Google Play",
+			"Start with gpcli doctor for the offline owner checklist. Create the app, accept required terms and complete its first upload in Play Console.",
+			"Supply a short-lived OAuth token without the Bearer prefix through GPCLI_ACCESS_TOKEN, or configure trusted Google Application Default Credentials (ADC). Tokens take precedence over ADC.",
+			"For ADC you can set GOOGLE_APPLICATION_CREDENTIALS to a trusted credential configuration file. CI can use workload identity federation. Required scope is https://www.googleapis.com/auth/androidpublisher.",
+			"gpcli doctor --online --package com.example.app --track internal --json",
+			"A token or releases.list success establishes only the check reported by data.auth.verified."),
+		block("Administrator tasks",
+			"gpcli help setup",
+			"Only an administrator can grant Play permissions. --provision-cloud separately uses GPCLI_CLOUD_ACCESS_TOKEN or ADC with https://www.googleapis.com/auth/cloud-platform.",
+			"Keep credentials out of command arguments, repository files and chat. The app signing key belongs in the app build environment."),
+	}},
+	"json": {"Agent discovery, stdin, stdout and JSON results", []section{
+		block("Discover commands offline",
+			"gpcli help --json",
+			"gpcli help publish --json",
+			"gpcli help --all --json",
+			"Read data.commands.NAME.flags, requiredFlags, effects and examples. For a specific command read data.options['--flag']. With --all use data.commandOptions.NAME['--flag'].",
+			"Each example includes argv without the executable. Supply an argument array to a subprocess. Replace example values and use only authorized operations."),
+		block("Read one document per invocation",
+			"Pass --json explicitly. The default is human-readable text on a terminal and one JSON document when piped. --pretty formats JSON. --text forces human output.",
+			"Parse stdout even when the exit status is nonzero. Read ok, schemaVersion and command. On success use data. On failure inspect error.code, message, retryable, hint and details. Human errors go to stderr.",
+			`{"ok":true,"schemaVersion":1,"command":"version","data":{"version":"`+Version+`"}}`,
+			`{"ok":false,"schemaVersion":1,"command":"publish","error":{"code":"CONFIRM_PACKAGE","message":"Explicit package confirmation is required.","retryable":false}}`),
+		block("Avoid implicit changes",
+			"Pass -m - to read a raw manifest from stdin. Do not send an entire previous response as a manifest. Use data.manifest from init or data.metadata.manifest from inspect.",
+			"Copy planId to --expect and diffId to --expect-diff. Inspect changes and requires. Never execute output strings as shell code or automatically authorize extra changes.",
+			"Read data.state and data.committed separately. An exit status of 0 can also mean planned, previewed, validated or unchanged. See gpcli help errors."),
+	}},
+	"errors": {"Exit codes, recovery and uncertain outcomes", []section{
+		block("Process exit codes",
+			"0  Success. Check data.state, data.committed and any warnings.",
+			"1  Unexpected local failure. Check the executable version and installation.",
+			"2  Invalid input. Inspect error.details.path or issues, correct the inputs and run plan.",
+			"3  Authentication or permission failure. Verify the account, token scope and app permissions with doctor --online.",
+			"4  Conflict or missing authorization. Review changes before proceeding.",
+			"5  API rejection, invalid response or cleanup failure. Check error.details.operation, step and reason.",
+			"6  Temporary network or service failure. Check the edit state and completed steps before retrying with backoff.",
+			"7  OUTCOME_UNKNOWN. The write might have succeeded. Stop automatic retries. Check status and the relevant console.",
+			"130  Interrupted. Check edit cleanup and any completed actions."),
+		block("Resolve common conflicts",
+			"PLAN_CHANGED or HASH_MISMATCH means inputs or the remote diff changed. Regenerate plan and diff. Review the new values before updating the IDs.",
+			"CONFIRM_PACKAGE requires the exact package name. PRODUCTION_GUARD and REPLACE_GUARD require explicit authorization for their effects.",
+			"TRACK_ALIAS_GUARD means Play resolved another track ID. Review trackAliases and pin --expect-diff or use the actual ID.",
+			"VERSION_CONFLICT means another binary has the same version code. Select the existing version for promotion or supply a new build with a distinct code.",
+			"INCOMPLETE_LISTING requires title, shortDescription and fullDescription in a new language.",
+			"EDIT_BUSY requires checking the local lock and its PID. For EDIT_CONFLICT stop concurrent publishers and run diff again. For IN_REVIEW wait for the existing review."),
+		block("Recovery",
+			"error.details.editState is discarded after cleanup, open if cleanup failed or unknown when a commit could not be confirmed. Some errors occur before an edit opens.",
+			"For setup, inspect error.details.completedSteps. For share or data-safety, check the direct operation in Play Console. These operations cannot be undone by discarding an edit."),
+	}},
+}

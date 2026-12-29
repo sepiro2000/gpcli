@@ -1,6 +1,6 @@
 # Local Android test fixtures
 
-The two signed archives contain the no-code Android manifest in this folder. They are only used as inputs for offline and loopback tests. There are no app sources from another project, private keys or Play credentials. These files are excluded from the distributable npm package. The local test certificate is self-signed. The tests check file format and signing markers independently of certificate expiry.
+The two signed archives contain the no-code Android manifest in this folder. They are only used in local tests. There are no app sources from another project, private keys or Play credentials. The compiled command and binary distributions exclude these files. The local test certificate is self-signed. The tests check file format and signing markers independently of certificate expiry.
 
 Rebuild in a fresh temporary directory with this AndroidManifest.xml, Android SDK platform 35, AAPT2, JDK 21 and Google bundletool 1.18.3. Set ANDROID_JAR and BUNDLETOOL to their absolute paths. The password below belongs only to a new disposable test key.
 

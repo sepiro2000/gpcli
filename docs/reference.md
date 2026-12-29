@@ -2,9 +2,41 @@
 
 `gpcli help`에서 명령 목록, `gpcli help COMMAND`에서 옵션을 확인합니다. 명령, 오류 코드와 JSON 키는 영문으로 고정합니다. 설명, 출시 노트와 파일명에는 한글을 사용할 수 있습니다.
 
+## 명령줄에서 바로 수정하기
+
+`plan`, `diff`, `validate`, `publish`는 동일한 입력 옵션을 사용합니다. 입력은 매니페스트와 직접 지정 방식 중 하나를 선택합니다. 직접 지정하면 현재 폴더의 `gpcli.json`을 읽지 않고, 빌드도 검색하지 않습니다. 상대 경로는 실행 폴더 기준입니다.
+
+```sh
+gpcli plan --package com.example.app --language ko-KR \
+  --title '산책 노트' --short-description '산책하며 찍은 사진과 감상을 모아 보세요.'
+gpcli plan --package com.example.app --assets store
+gpcli plan --artifact app-release.aab --track internal --status draft
+gpcli plan --package com.example.app --version-code 42 \
+  --track production --status inProgress --user-fraction 0.05
+```
+
+| 목적 | 직접 입력 |
+| --- | --- |
+| 대상 앱 | `--package` 또는 `--artifact`에서 읽은 앱 ID. 두 값이 있으면 비교합니다. |
+| 한 언어의 문구 | `--language`와 `--title`, `--short-description`, `--full-description`, `--video`, `--release-notes` 중 필요한 항목 |
+| 한 언어의 이미지 | `--language`, `--type`, `--file`. 스크린샷은 `--file`을 표시할 순서대로 반복합니다. |
+| 여러 언어 | `--brief`로 문구, `--assets`로 이미지 폴더를 지정합니다. 같은 종류의 직접 입력과 섞지 않습니다. |
+| 연락처와 기본 언어 | `--contact-email`, `--default-language` |
+| 빌드와 출시 상태 | `--artifact` 또는 `--version-code`를 선택합니다. `--track`, `--status`, `--user-fraction`, `--review`로 조정합니다. |
+
+미리보기부터 실제 게시까지 같은 입력을 유지하세요. `--expect`는 로컬 계획, `--expect-diff`는 서버와 비교한 변경 목록까지 고정합니다. `publish --dry-run`은 로컬 작업이므로 `--expect-diff`, `--confirm`, `--allow-production`, `--allow-replace`와 함께 쓸 수 없습니다.
+
+## 도움말을 프로그램에서 읽기
+
+- `gpcli help --json`은 명령과 주제 목록을 제공합니다. `gpcli help publish --json`과 `gpcli publish --help --json`은 동일한 상세 결과를 반환합니다.
+- `data.commands.publish`에서 `flags`, `requiredFlags`, `synopsis`, `effects`, `rules`, `examples`, `resultFields`, `states`, `seeAlso`를 확인합니다. `effects.network` 값은 `never`, `withOnline`, `always`, `unlessDryRun` 중 하나입니다. `opensEdit`, `mayUpload`, `mayCommit`, `writesOutsideEdit`는 실행 모드에 따라 발생할 수 있는 효과입니다.
+- `data.options["--file"]`의 `repeatable`, `requires`, `conflictsWith` 등으로 인자를 조립합니다. 옵션 키는 `--`를 포함하고 배열 안의 이름에서는 접두사를 생략합니다. `requiredForWrite`는 실제 쓰기 요청에만 필요한 옵션을 나타냅니다.
+- `examples[].argv`는 실행 파일 이름을 뺀 배열입니다. 실제 값으로 바꾼 후 인자 배열로 전달하세요. `remoteWrite`는 실제 파일이나 변경 내용을 Google로 전송할 수 있는 예제를 가리킵니다. 임시 편집 여부는 `effects.opensEdit`에서 확인합니다.
+- `gpcli help --all --json`으로 전체 도움말을 받아 캐시할 때는 `data.version`을 확인하세요. 명령별 규칙은 `data.commandOptions`에 있습니다. `gpcli help errors --json`으로 실패 시 대응을 조회합니다. 사용법 오류에는 `error.details.helpArgv`가 포함됩니다.
+
 ## 매니페스트
 
-기본 경로는 `gpcli.json`입니다. 스키마는 `gpcli schema | jq .data` 또는 설치 폴더의 `dist/manifest.schema.json`에서 읽습니다. UTF-8 JSON을 사용합니다. 정의되지 않은 키와 비어 있는 업데이트는 거절합니다. 아래 예시는 필요한 파일이 있는 앱의 설정 형태를 보여 줍니다. 계정 없이 바로 실행 가능한 예제는 [스토어](../examples/store.json)와 [단계적 출시](../examples/rollout.json)를 참고하세요.
+기본 경로는 `gpcli.json`입니다. `-m FILE`로 파일을 지정하면 내부 경로는 매니페스트 위치 기준이고, `-m -`로 표준 입력을 읽으면 현재 폴더 기준입니다. 스키마는 `gpcli schema manifest --text` 또는 [매니페스트 스키마](../schemas/manifest.schema.json)에서 읽습니다. UTF-8 JSON을 사용합니다. 중복 키, 정의되지 않은 키와 비어 있는 업데이트는 거절합니다. 아래 예시는 필요한 파일이 있는 앱의 설정 형태를 보여 줍니다. 계정 없이 바로 실행 가능한 예제는 [스토어](../examples/store.json)와 [단계적 출시](../examples/rollout.json)를 참고하세요.
 
 ```json
 {
@@ -49,38 +81,23 @@
 ```
 
 - 필수 값은 `schemaVersion: 1`, `packageName`, 그리고 `details`, `listings`, `testing`, `release` 중 하나 이상입니다. 매니페스트에서 생략한 스토어 정보와 언어는 보존합니다. 새 언어에는 제목·짧은 설명·전체 설명이 모두 필요합니다.
-- `init`의 파일 옵션은 현재 폴더에서 찾고, 생성한 매니페스트 위치를 기준으로 경로를 기록합니다. `gpcli init --package com.example.app`에서 빌드를 찾지 못하고 다른 입력도 없으면 `app-release.aab`를 가리키는 양식을 만듭니다. `init -m -`는 파일을 쓰지 않고 `data.manifest`만 결과에 포함합니다.
-- `plan`은 로컬 입력을 모두 읽고 실제 전송될 문구, 변환된 이미지의 해시와 크기, 빌드의 버전과 권한을 반환합니다. 로컬 스키마 검사가 Google의 정책 적합성이나 게시 가능 여부까지 판단하지는 않습니다.
+- `init`의 파일 옵션은 현재 폴더에서 찾고, 생성한 매니페스트 위치를 기준으로 경로를 기록합니다. `gpcli init --package com.example.app`에서 빌드를 찾지 못하고 다른 입력도 없으면 `app-release.aab`를 가리키는 양식을 만듭니다. `init -m -`는 파일 생성 없이 JSON 모드에서는 `data.manifest`로, `--text`에서는 매니페스트 자체로 출력합니다.
+- `plan`은 로컬 입력을 모두 읽고 실제 전송될 문구, 전송할 이미지의 해시와 크기, 빌드의 버전과 권한을 반환합니다. 로컬 스키마 검사가 Google의 정책 적합성이나 게시 가능 여부까지 판단하지는 않습니다.
 - `inspect --images --artifacts --testers walkers --countries production`으로 원격 상태를 확인합니다. `--images`는 언어마다 이미지 유형 8개를 조회합니다. 국가 설정은 이 명령에서 조회만 합니다.
-- `gpcli inspect --package com.example.app --out store.json`은 현재 연락처, 기본 언어, 언어별 스토어 문구와 동영상 URL을 새 매니페스트 파일에 저장합니다. 이미지는 내려받지 않으며 출시나 테스터 설정도 내보내지 않습니다. `--out -`은 파일 생성 없이 `data.metadata.manifest`를 반환합니다. 기존 파일을 지정하면 편집을 열기 전에 중단합니다. 필요한 필드만 남겨 수정한 뒤 `gpcli plan -m store.json`과 `gpcli diff -m store.json`으로 확인하세요. 오래된 파일의 전체 내용을 제출하면 이후 다른 사람이 수정한 문구를 되돌릴 수 있습니다.
+- `gpcli inspect --package com.example.app --out store.json`은 현재 연락처, 기본 언어, 언어별 스토어 문구와 동영상 URL을 새 매니페스트 파일에 저장합니다. 이미지는 내려받지 않으며 출시나 테스터 설정도 내보내지 않습니다. `--out -`은 JSON 모드에서 `data.metadata.manifest`를 반환합니다. `--out - --text`는 매니페스트 자체를 출력합니다. 기존 파일을 지정하면 편집을 열기 전에 중단합니다. 필요한 필드만 남겨 수정한 뒤 `gpcli plan -m store.json`과 `gpcli diff -m store.json`으로 확인하세요. 오래된 파일의 전체 내용을 제출하면 이후 다른 사람이 수정한 문구를 되돌릴 수 있습니다.
 - `review` 기본값은 `submit`입니다. `defer`는 거절 후 Console에서 직접 검토 요청해야 하는 경우에 사용하는 `changesNotSentForReview=true`입니다. Google이 이 옵션을 허용하지 않으면 오류를 반환합니다. 임의로 제출 방식이나 심사 중 변경을 바꾸지 않습니다. [커밋 동작](https://developers.google.com/android-publisher/api-ref/rest/v3/edits/commit)
 
-## 빌드와 서명
+## 준비된 Android 파일
 
-`gpcli artifact --artifact app-release.aab`는 Android 매니페스트에서 패키지명, 버전 코드, 대상 SDK, 디버그 여부, 권한과 서명 흔적을 읽고 파일의 SHA-256을 계산합니다. APK도 지원합니다. `signingMarker`만으로 서명의 유효성이나 Google에 등록된 키와의 일치 여부를 증명할 수는 없습니다. 빌드 시스템에서 이미 서명한 파일은 바로 `init`과 `plan`에 전달하세요.
+`gpcli artifact --artifact app-release.aab`는 컴파일된 Android 매니페스트에서 패키지명, 버전 코드, 버전명, 대상 SDK, 디버그 여부와 권한을 읽습니다. 파일의 SHA-256을 계산하고 `signingMarker`에 서명 메타데이터가 있으면 `jar` 또는 `apkSigningBlock`을, 없으면 `null`을 반환합니다. APK도 지원합니다.
 
-서명되지 않은 릴리스 빌드라면 `gpcli sign`으로 기존 업로드 키를 사용할 수 있습니다. JDK의 `JAVA_HOME` 또는 `PATH`를 설정합니다. APK는 추가로 `GPCLI_BUILD_TOOLS`에 Android SDK Build Tools 폴더 전체 경로를 지정하거나 `zipalign`과 `apksigner`를 `PATH`에 둡니다. JDK 21과 Build Tools 35.0.1에서 테스트했습니다.
-
-비밀번호는 실행 환경의 비밀 저장소에서 `GPCLI_STORE_PASSWORD`로 주입하세요. 키 비밀번호가 다르면 `GPCLI_KEY_PASSWORD`도 필요합니다. 값을 인수, 저장소, 프롬프트 또는 로그에 남기지 마세요.
-
-```sh
-gpcli artifact --artifact unsigned.aab > unsigned-info.json
-gpcli sign --package com.example.app --artifact unsigned.aab \
-  --keystore /secure/upload.jks --alias upload --out app-release.aab \
-  --expect "$(jq -er .data.sha256 unsigned-info.json)"
-```
-
-`--package`와 `--expect`는 선택 사항이며 각각 대상 앱과 입력 파일을 고정합니다. 출력은 같은 확장자의 새 파일이어야 합니다. 빌드와 키스토어를 Google에 보내지 않습니다. 개인 키 생성이나 Play 앱 서명 등록은 이 명령의 범위에 포함되지 않습니다. 임시 파일을 만들 수 있는 공간과 하드 링크를 지원하는 출력 볼륨이 필요합니다.
-
-- AAB는 [jarsigner](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jarsigner.html)로 서명과 검증을 수행합니다.
-- APK는 [zipalign](https://developer.android.com/tools/zipalign)으로 정렬한 뒤 [apksigner](https://developer.android.com/tools/apksigner)로 서명하고 서명과 정렬을 다시 확인합니다.
-- 검증에 성공한 경우에만 새 경로에 저장하고 `verifiedBy`, `sourceSha256`, `sha256`을 반환합니다. 실제 업로드에 사용할 수 있는 서명인지는 Google Play가 최종 확인합니다.
+빌드와 서명은 앱 개발 환경에서 마칩니다. gpcli는 기존 파일만 읽으며 키스토어나 Android 개발 도구가 필요 없습니다. 일반 출시 트랙에는 서명 정보가 있는 릴리스 파일을 사용하세요. 디버그 가능 빌드와 패키지명이 다른 파일은 계획 단계에서 중단됩니다. 서명의 유효성과 키 소유권은 Google Play가 최종 확인합니다.
 
 ## 설명과 출시 노트
 
 문자열로 직접 쓰거나 `{"file":"경로"}`로 지정합니다. 파일은 UTF-8로 읽고 끝의 공백과 줄바꿈을 제거합니다. 줄바꿈은 LF로 통일합니다. [스토어 제목과 설명](https://support.google.com/googleplay/android-developer/answer/9859152?hl=ko)은 각각 30자, 80자, 4,000자 이내입니다. 제목과 짧은 설명은 한 줄로 작성합니다. [출시 노트](https://support.google.com/googleplay/android-developer/answer/9859348?hl=ko)는 언어당 500자까지입니다. 언어는 Google Play가 지원하는 BCP 47 코드를 사용하세요. `video`에는 YouTube 동영상 URL을 넣습니다.
 
-`gpcli compose --brief brief.json`은 에이전트가 작성한 [언어별 사실과 문구](../examples/brief.json)를 아래 규칙으로 정리합니다. `--brief -`로 표준 입력을 받을 수 있습니다. 결과의 `data.listings`는 매니페스트 최상위에, `data.releaseNotes`는 `release` 안에 넣습니다. `init --brief`가 이 작업을 자동으로 합니다.
+`gpcli compose --brief brief.json`은 사람이나 에이전트가 작성한 [언어별 사실과 문구](../examples/brief.json)를 아래 규칙으로 정리합니다. `--brief -`로 표준 입력을 받을 수 있습니다. 결과의 `data.listings`는 매니페스트 최상위에, `data.releaseNotes`는 `release` 안에 넣습니다. `init --brief`가 이 작업을 자동으로 합니다.
 
 | 초안 키 | 쓰임 |
 | --- | --- |
@@ -92,18 +109,13 @@ gpcli sign --package com.example.app --artifact unsigned.aab \
 
 ## 이미지
 
-### 테스트 기기에서 캡처하기
-
-Android SDK Platform Tools의 [adb](https://developer.android.com/tools/adb)를 `PATH`에 추가하거나 Android SDK의 `ANDROID_HOME`을 설정합니다. 사용 권한이 있는 전용 테스트 기기나 에뮬레이터에서 앱을 열고, 공개 가능한 예시 데이터가 보이는 화면으로 이동합니다. `adb devices`에서 확인한 일련번호를 지정합니다.
+앱 개발 과정에서 공개 가능한 화면을 캡처해 두세요. 개인정보나 알림이 보이지 않는지 확인한 다음, 파일을 준비한 순서대로 직접 전달하거나 언어별 폴더로 묶어 올립니다. 기본 전송 경로는 원본 파일의 바이트를 유지합니다.
 
 ```sh
-gpcli capture --serial emulator-5554 --package com.example.app \
-  --type phoneScreenshots --out store/ko-KR/phoneScreenshots/01.png
+gpcli image --type phoneScreenshots --file 01.png
+gpcli plan --package com.example.app --language ko-KR \
+  --type phoneScreenshots --file 01.png --file 02.png
 ```
-
-`capture`는 스크린샷 한 장을 저장합니다. 다른 화면으로 이동하고 `02.png`처럼 새 경로를 지정해 반복하세요. 상위 폴더는 자동으로 만들며 기존 파일은 덮어쓰지 않습니다. 기본 유형은 `phoneScreenshots`입니다. PNG가 용량 한도를 초과하면 안내에 따라 JPEG 확장자를 사용합니다.
-
-캡처 전후에 [창 정보](https://developer.android.com/tools/dumpsys)에서 앞에 있는 앱을 확인합니다. 패키지가 다르거나 여러 화면이 감지되거나 기기가 지원하지 않는 형식이면 저장하지 않습니다. 알림, 분할 화면, 개인정보, 빈 화면까지 판단할 수는 없으므로 원고와 함께 결과를 직접 살펴보세요. 별도로 `publish` 등을 실행하기 전에는 캡처를 Google에 전송하지 않습니다.
 
 ### 이미지 폴더와 규격
 
@@ -150,7 +162,7 @@ gpcli capture --serial emulator-5554 --package com.example.app \
 - `release.mapping`은 R8/ProGuard 매핑 파일, `release.nativeSymbols`는 네이티브 심벌 ZIP 경로입니다. 신규 빌드 전송 시에만 첨부합니다. 같은 빌드를 재사용하면 별도 첨부를 건너뛰고 경고합니다. 번들 자체에 포함한 심벌은 중복 지정할 필요가 없습니다. [디버그 파일 안내](https://support.google.com/googleplay/android-developer/answer/9848633?hl=ko)
 - `testing.<track>.createClosedTrack`을 true로 설정하면 누락된 비공개 트랙을 생성합니다. 새 트랙은 일반 앱, Wear, Automotive에 지원됩니다. `testing.<track>.googleGroups`는 유지할 Google 그룹 전체입니다. 기존 그룹을 빼려면 `--allow-replace`가 필요합니다. [테스터 API](https://developers.google.com/android-publisher/api-ref/rest/v3/edits.testers)는 개인 이메일 목록을 관리하지 않습니다.
 
-다음 명령은 기존 코드 42의 5% 출시 계획을 생성합니다. 파일 생성만으로 Play에 접속하지 않습니다.
+다음 예시에서 앞의 두 명령은 기존 코드 42의 5% 출시 계획을 로컬에서 생성하고 검사합니다. 마지막 `diff`만 Play에 접속합니다.
 
 ```sh
 gpcli init -m production.json --package com.example.walknotebook \
@@ -171,7 +183,7 @@ gpcli diff -m production.json
 
 ## 응답과 오류
 
-성공은 `{"ok":true,"schemaVersion":1,"command":"...","data":{...}}` 형태입니다. 실패는 `ok: false`와 `error.code`, `error.message`, `error.retryable`을 반환합니다. 진단에 따라 `error.hint`, `error.details`도 있습니다. stdout은 JSON 한 개이며, `--pretty`로 들여쓰기를 켤 수 있습니다.
+터미널 기본 출력은 텍스트이며 오류는 stderr에 표시됩니다. `--json`을 지정하거나 파이프로 연결하면 성공은 `{"ok":true,"schemaVersion":1,"command":"...","data":{...}}` 형태입니다. 실패는 `ok: false`와 `error.code`, `error.message`, `error.retryable`을 반환합니다. 진단에 따라 `error.hint`, `error.details`도 있습니다. stdout은 JSON 한 개이며, `--pretty`로 들여쓰기를 켤 수 있습니다.
 
 | 종료 코드 | 의미 | 에이전트의 대응 |
 | --- | --- | --- |

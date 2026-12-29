@@ -1,6 +1,6 @@
 # 인증과 초기 설정
 
-`gpcli doctor --pretty`는 계정 없이 준비 목록과 문서 링크를 출력합니다. 목록은 앱을 자동 심사한 결과가 아닙니다. 실제 확인 범위는 `data.auth.verified`로 구분합니다.
+`gpcli help auth`로 인증 방식을 확인하고 `gpcli doctor --pretty`로 계정 없이 준비 목록과 공식 문서 링크를 읽습니다. 준비 목록의 각 항목은 앱 소유자가 확인합니다. 실제 확인 범위는 `data.auth.verified`로 구분합니다.
 
 ## 처음 한 번 필요한 소유자 작업
 
@@ -13,6 +13,8 @@
 ## 게시용 서비스 계정
 
 [Google Play Developer API 시작 안내](https://developers.google.com/android-publisher/getting_started)에 따라 기존 Google Cloud 프로젝트에서 Google Play Android Developer API를 활성화하고, 앱별 게시 계정에 필요한 Play Console 권한을 줍니다. 이미 설정되어 있다면 아래 `setup` 과정은 생략합니다.
+
+[Google API 사용 지침](https://developers.google.com/android-publisher/api_usage)을 확인하고 개발자 본인의 앱을 신뢰할 수 있는 환경에서 관리하세요.
 
 **인증 우선순위**
 
