@@ -1,0 +1,22 @@
+{
+  "$schema": "../dist/manifest.schema.json",
+  "schemaVersion": 1,
+  "packageName": "com.example.walknotebook",
+  "details": {
+    "defaultLanguage": "ko-KR",
+    "contactEmail": "support@example.com",
+    "contactWebsite": "https://example.com"
+  },
+  "listings": {
+    "ko-KR": {
+      "title": "산책 노트",
+      "shortDescription": "오늘 걸은 길과 떠오른 생각을 사진 한 장과 함께 기록하세요.",
+      "fullDescription": { "file": "ko-KR/full.txt" }
+    },
+    "en-US": {
+      "title": "Walk Notebook",
+      "shortDescription": "Keep a photo and a thought from each walk.",
+      "fullDescription": "Add a short note to a photo from your walk. Tap a date on the calendar to revisit your entries. Star routes you'd like to walk again."
+    }
+  }
+}

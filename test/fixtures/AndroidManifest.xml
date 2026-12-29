@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.gpcli.verification" android:versionCode="2345" android:versionName="2.3.45">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <application android:label="GPCLI 테스트" android:debuggable="false" android:hasCode="false"/>
+</manifest>

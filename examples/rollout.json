@@ -1,0 +1,15 @@
+{
+  "$schema": "../dist/manifest.schema.json",
+  "schemaVersion": 1,
+  "packageName": "com.example.walknotebook",
+  "release": {
+    "track": "production",
+    "versionCodes": ["42"],
+    "status": "inProgress",
+    "userFraction": 0.05,
+    "releaseNotes": {
+      "ko-KR": "달력에서 날짜를 누르면 해당 날짜의 기록을 볼 수 있어요.",
+      "en-US": "Tap a calendar day to open that day's entries."
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "ko-KR": {
+    "title": "산책 노트",
+    "summary": "오늘 걸은 길과 떠오른 생각을 사진 한 장과 함께 기록하세요.",
+    "intro": "같은 길도 계절마다 조금씩 달라져요. 산책을 마치고 기억하고 싶은 순간을 한 줄 남겨 보세요.",
+    "features": [
+      { "name": "사진 일기", "benefit": "찍어 둔 풍경에 메모를 덧붙여요." },
+      { "name": "달력", "benefit": "날짜를 눌러 그날의 산책을 다시 펼쳐 보세요." }
+    ],
+    "closing": "다음에 다시 걷고 싶은 길에는 별표를 붙여 두세요.",
+    "changes": ["달력에서 날짜를 누르면 해당 날짜의 기록을 볼 수 있어요."]
+  },
+  "en-US": {
+    "title": "Walk Notebook",
+    "summary": "Keep a photo and a thought from each walk.",
+    "intro": "Watch your favorite path change through the seasons. Save a moment from your walk in a few words.",
+    "features": [
+      { "name": "Photo journal", "benefit": "Add a note to a photo from your walk." },
+      { "name": "Calendar", "benefit": "Pick a day to revisit your notes." }
+    ],
+    "closing": "Star a route to remember where you'd like to walk next.",
+    "changes": ["Tap a calendar day to open that day's entries."]
+  }
+}
